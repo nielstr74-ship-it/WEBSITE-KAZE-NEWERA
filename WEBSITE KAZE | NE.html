@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KAZE | NEWERA</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root { --card:rgba(255,255,255,.72); --border:rgba(255,255,255,.55); --text:#0a0a0c; --muted:#5a5a5e; --line:rgba(0,0,0,.07); --top:rgba(255,255,255,.55); --custom-bg:none; --bg-x:50%; --bg-y:50%; --bg-zoom:1; --bg-bright:1; --bg-blur:0px; --hero-bg:linear-gradient(135deg,#111,#2a0a0a,#111); --hero-x:50%; --hero-y:50%; --hero-zoom:1; }
+[data-theme="dark"] { --card:rgba(22,22,28,.65); --border:rgba(255,255,255,.18); --text:#fff; --muted:#a8a8b0; --line:rgba(255,255,255,.1); --top:rgba(10,10,12,.55); }
+[data-custom="on"], [data-video="on"] { --card:rgba(12,12,14,.55); --border:rgba(255,255,255,.22); --text:#fff; --muted:#e8e8e8; --line:rgba(255,255,255,.14); --top:rgba(10,10,12,.55); }
+[data-hide-hero-text="on"] .hero-text-wrap { display:none !important; }
+html { scroll-behavior:smooth; }
+body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif; background:#e6e6e3; color:var(--text); overflow-x:hidden; }
+body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(180deg,#fff,#ececea); background-size:32px 32px,32px 32px,100% 100%; }
+[data-theme="dark"] body::before { background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(180deg,#0a0a0c,#101013); background-size:32px 32px,32px 32px,100% 100%; }
+[data-custom="on"] body::before { background:var(--custom-bg); background-size:calc(var(--bg-zoom) * 100%) auto; background-position:var(--bg-x) var(--bg-y); background-repeat:no-repeat; filter:brightness(var(--bg-bright)) blur(var(--bg-blur)); background-color:#000; }
+#bgVideo { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; object-position:var(--bg-x) var(--bg-y); z-index:-1; display:none; filter:brightness(var(--bg-bright)) blur(var(--bg-blur)); transform:scale(var(--bg-zoom)); }
+[data-video="on"] #bgVideo { display:block; }
+.app { max-width:430px; margin:0 auto; background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(251,251,248,.35)); backdrop-filter:blur(8px); min-height:100vh; position:relative; }
+[data-theme="dark"] .app { background:linear-gradient(180deg,rgba(18,18,22,.35),rgba(10,10,12,.35)); }
+[data-custom="on"] .app, [data-video="on"] .app { background:rgba(0,0,0,.08); }
+button { transition:.25s; cursor:pointer; font-family:inherit; }
+button:active { transform:scale(.97); }
+.btn { flex:1; padding:16px 10px; border-radius:16px; border:1px solid var(--border); font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--card); backdrop-filter:blur(16px); color:var(--text); }
+.btn-black { background:#111; color:#fff; }
+.btn-white { background:var(--card); color:var(--text); }
+.btn-green { background:#25D366; color:#fff; border-color:#25D366; }
+.btn-gold { background:linear-gradient(135deg,#f5c451,#e8a81f); color:#111; }
+.card { background:var(--card); backdrop-filter:blur(20px) saturate(160%); border:1px solid var(--border); border-radius:24px; padding:20px; margin:16px 14px; box-shadow:0 14px 35px rgba(0,0,0,.10), inset 0 1px 0 rgba(255,255,255,.45); position:relative; overflow:hidden; }
+.card::before { content:""; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent); }
+.top { background:var(--top); backdrop-filter:blur(22px); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:12px 14px; position:sticky; top:0; z-index:50; }
+.flag { width:42px; height:42px; border:1px solid var(--border); background:var(--card); border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:11px; }
+.theme-switch { display:flex; background:var(--card); border:1px solid var(--border); border-radius:30px; padding:4px; gap:4px; }
+.theme-opt { border:none; background:transparent; padding:8px 12px; border-radius:20px; font-size:12px; font-weight:700; color:var(--muted); }
+.theme-opt.active { background:#111; color:#fff; }
+.menu-btn { width:44px; height:44px; border-radius:50%; background:#111; color:#fff; border:none; display:grid; place-items:center; }
+.menu-btn span { display:block; width:17px; height:2px; background:#fff; margin:2px 0; }
+@keyframes float3d { 0% { transform:translateY(0) rotateX(0deg) rotateY(0deg); } 25% { transform:translateY(-7px) rotateX(1.2deg) rotateY(-1.2deg); } 50% { transform:translateY(-11px) rotateX(0deg) rotateY(1.5deg); } 75% { transform:translateY(-6px) rotateX(-1.2deg) rotateY(-.8deg); } 100% { transform:translateY(0) rotateX(0deg) rotateY(0deg); } }
+@keyframes floatSlow { 0% { transform:translateY(0) rotateZ(0deg); } 50% { transform:translateY(-9px) rotateZ(.6deg); } 100% { transform:translateY(0) rotateZ(0deg); } }
+.float-3d { animation:float3d 6s ease-in-out infinite; transform-style:preserve-3d; }
+.float-slow { animation:floatSlow 7s ease-in-out infinite; }
+.float-delay { animation:float3d 6s ease-in-out infinite; animation-delay:1.2s; }
+.fm { opacity:0; transform:translateY(34px) scale(.94); }
+.fm.show { opacity:1; transform:none; transition:.65s cubic-bezier(.22,1,.36,1); }
+.fm-d1 { transition-delay:.05s; } .fm-d2 { transition-delay:.14s; } .fm-d3 { transition-delay:.23s; } .fm-d4 { transition-delay:.32s; }
+.fm-pop { opacity:0; transform:scale(.85); }
+.fm-pop.show { opacity:1; transform:scale(1); transition:.55s cubic-bezier(.34,1.56,.64,1); }
+.fm-left { opacity:0; transform:translateX(-38px); }
+.fm-left.show { opacity:1; transform:none; transition:.6s cubic-bezier(.22,1,.36,1); }
+.fm-right { opacity:0; transform:translateX(38px); }
+.fm-right.show { opacity:1; transform:none; transition:.6s cubic-bezier(.22,1,.36,1); }
+.reveal { opacity:0; transform:translateY(42px) scale(.97); transition:.75s cubic-bezier(.22,1,.36,1); }
+.reveal.show { opacity:1; transform:none; }
+.wa-btn { display:flex; align-items:center; gap:12px; width:100%; padding:15px; border-radius:18px; background:var(--card); backdrop-filter:blur(18px); border:1px solid var(--border); text-align:left; color:var(--text); }
+.wa-btn-green { background:rgba(37,211,102,.12); border-color:rgba(37,211,102,.28); }
+.wa-icon { width:38px; height:38px; background:#25D366; border-radius:12px; display:grid; place-items:center; flex-shrink:0; padding:7px; }
+.wa-icon svg { width:24px; height:24px; display:block; fill:#fff; }
+.wa-title { font-weight:800; font-size:15px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wa-sub { font-size:13px; color:var(--muted); display:block; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#registerModal { position:fixed; inset:0; z-index:900; background:rgba(0,0,0,.55); backdrop-filter:blur(12px); display:none; align-items:center; justify-content:center; padding:18px; }
+#registerModal.show { display:flex; }
+.register-card { background:linear-gradient(160deg,rgba(28,28,34,.92),rgba(10,10,14,.92)); color:#fff; border-radius:28px; padding:24px; width:100%; max-width:380px; border:1px solid rgba(255,255,255,.22); animation:popIn .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { from { opacity:0; transform:scale(.85) translateY(20px); } to { opacity:1; transform:none; } }
+.wb-avatar { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#ff2a2a,#7c3aed); display:grid; place-items:center; font-size:32px; font-weight:900; color:#fff; border:3px solid rgba(255,255,255,.25); margin:0 auto; overflow:hidden; }
+.wb-name { font-size:24px; font-weight:900; text-align:center; margin-top:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wb-email { font-size:13px; color:#a8a8b0; text-align:center; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wb-badge { display:inline-block; background:#22c55e; color:#fff; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:900; }
+.wb-box { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:16px; margin-top:16px; text-align:center; }
+.wb-btn-main { width:100%; padding:16px; border-radius:16px; border:none; background:#fff; color:#111; font-weight:900; font-size:16px; margin-top:14px; }
+.wb-btn-ghost { width:100%; padding:15px; border-radius:16px; border:1px solid rgba(255,255,255,.18); background:transparent; color:#fff; font-weight:700; font-size:14px; margin-top:10px; }
+#welcome { position:fixed; inset:0; z-index:999; background:#08080a; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:.6s; cursor:pointer; }
+#welcome.hide { opacity:0; visibility:hidden; pointer-events:none; }
+.w-letters { display:flex; gap:6px; }
+.w-letter { font-size:72px; font-weight:900; line-height:1; opacity:0; transform:translateY(30px); animation:letterIn .6s forwards; }
+.w-letter:nth-child(1) { animation-delay:.2s; } .w-letter:nth-child(2) { animation-delay:.7s; } .w-letter:nth-child(3) { animation-delay:1.2s; } .w-letter:nth-child(4) { animation-delay:1.7s; }
+@keyframes letterIn { to { opacity:1; transform:none; } }
+.w-sub { letter-spacing:16px; font-size:15px; margin-top:16px; padding-left:16px; font-weight:700; }
+.w-line { width:78px; height:3px; background:linear-gradient(90deg,#ff2a2a,#fff); border-radius:10px; margin:18px 0 0; }
+.w-final { font-size:13px; margin-top:14px; letter-spacing:3px; color:#ffb8b8; font-weight:800; }
+#pageLoader { position:fixed; inset:0; z-index:998; background:#08080a; display:none; flex-direction:column; align-items:center; justify-content:center; }
+#pageLoader.show { display:flex; }
+.loader-logo { text-align:center; animation:logoFloat 1.4s ease-in-out infinite alternate; }
+@keyframes logoFloat { from { transform:translateY(0); } to { transform:translateY(-10px) scale(1.05); } }
+.loader-letters { display:flex; gap:4px; justify-content:center; }
+.loader-letters span { font-size:62px; font-weight:900; letter-spacing:4px; color:#fff; animation:letterBounce 1s infinite alternate; text-shadow:0 0 30px rgba(255,42,42,.7); }
+.loader-letters span:nth-child(2) { animation-delay:.12s; } .loader-letters span:nth-child(3) { animation-delay:.24s; } .loader-letters span:nth-child(4) { animation-delay:.36s; }
+@keyframes letterBounce { from { transform:translateY(0); } to { transform:translateY(-14px) scale(1.08); } }
+.loader-logo p { letter-spacing:14px; font-size:13px; padding-left:14px; color:#ff6b6b; font-weight:800; margin-top:10px; }
+.loader-ring-wrap { position:relative; width:110px; height:110px; margin-top:28px; display:grid; place-items:center; }
+.loader-ring { position:absolute; inset:0; border-radius:50%; border:3px solid transparent; }
+.loader-ring.r1 { border-top-color:#ff2a2a; border-right-color:#ff2a2a; animation:spin .9s linear infinite; }
+.loader-ring.r2 { inset:14px; border-bottom-color:#fff; border-left-color:#fff; animation:spinRev 1.4s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes spinRev { to { transform:rotate(-360deg); } }
+.loader-dots { display:flex; gap:10px; margin-top:20px; }
+.loader-dots i { width:10px; height:10px; background:#fff; border-radius:50%; display:block; animation:dotBounce .9s infinite; }
+.loader-dots i:nth-child(2) { animation-delay:.18s; background:#ff2a2a; }
+.loader-dots i:nth-child(3) { animation-delay:.36s; }
+@keyframes dotBounce { 0%,100% { transform:translateY(0); opacity:.4; } 50% { transform:translateY(-10px) scale(1.35); opacity:1; } }
+.loader-bar-wrap { width:78%; max-width:320px; height:6px; background:#2a2a32; border-radius:10px; overflow:hidden; margin-top:24px; }
+.loader-bar { height:100%; width:0%; background:linear-gradient(90deg,#ff2a2a,#fff,#ff2a2a); background-size:200% 100%; animation:shimmer 1s linear infinite; transition:width 1.2s ease; }
+@keyframes shimmer { to { background-position:-200% 0; } }
+.loader-text { color:#aaa; font-size:12px; letter-spacing:5px; margin-top:16px; font-weight:700; }
+.loader-percent { color:#fff; font-size:16px; margin-top:8px; font-weight:900; }
+.hero { padding:0 14px; }
+.hero-css { background:var(--hero-bg); color:#fff; border-radius:24px; padding:38px 18px; text-align:center; border:1px solid rgba(255,255,255,.25); position:relative; overflow:hidden; min-height:210px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.hero-css > * { position:relative; z-index:2; }
+.hero-text-wrap { display:flex; flex-direction:column; align-items:center; }
+.hero-css b { font-size:52px; font-weight:900; letter-spacing:6px; display:block; line-height:1; }
+.hero-css span { letter-spacing:14px; font-size:14px; display:block; margin-top:10px; padding-left:14px; }
+.hero-css p { font-size:14px; opacity:.85; margin-top:20px; }
+#heroImg, #heroVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:var(--hero-x) var(--hero-y); z-index:0; display:none; transform:scale(var(--hero-zoom)); transform-origin:var(--hero-x) var(--hero-y); }
+#heroImg.show, #heroVideo.show { display:block; }
+#heroMediaOverlay { position:absolute; inset:0; background:rgba(0,0,0,.22); z-index:1; display:none; pointer-events:none; }
+#heroMediaOverlay.show { display:block; }
+.meta { display:flex; align-items:center; gap:10px; margin:14px 2px; font-size:13px; }
+.welcome-line { margin:16px 2px 0; }
+.welcome-line b { font-size:22px; display:block; }
+.welcome-line span { font-size:13px; color:var(--muted); display:block; margin-top:4px; }
+h1 { font-size:36px; line-height:1.02; letter-spacing:-1.2px; font-weight:900; }
+.desc-grid { color:var(--muted); line-height:1.7; font-size:14.5px; border:1px solid var(--border); border-radius:18px; padding:16px; background:var(--card); }
+.desc-grid b { color:var(--text); }
+.btn-row { display:flex; gap:10px; margin:16px 0; }
+.pill { width:100%; padding:15px; border-radius:18px; background:var(--card); backdrop-filter:blur(18px); border:1px solid var(--border); display:flex; align-items:center; gap:12px; text-align:left; color:var(--text); min-width:0; }
+.pill > div { min-width:0; flex:1; overflow:hidden; }
+.pill b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+.pill-icon { width:38px; min-width:38px; height:38px; background:#111; color:#fff; border-radius:12px; display:grid; place-items:center; font-weight:900; flex-shrink:0; font-size:10px; }
+input, textarea { width:100%; padding:15px; border:1px solid var(--border); border-radius:14px; margin-top:10px; font-size:15px; outline:none; font-family:inherit; background:var(--card); color:var(--text); }
+.check { padding:14px 0; border-bottom:1px solid var(--line); display:flex; gap:14px; }
+.check-num { width:30px; height:30px; background:#111; color:#fff; border-radius:50%; display:grid; place-items:center; font-size:14px; font-weight:800; flex-shrink:0; }
+.faq-item { border-bottom:1px solid var(--line); }
+.faq-q { width:100%; background:transparent; border:none; color:var(--text); padding:16px 0; display:flex; justify-content:space-between; text-align:left; font-size:15px; font-weight:800; }
+.faq-a { display:none; padding:0 0 16px; color:var(--muted); font-size:14px; line-height:1.7; }
+.faq-item.open .faq-a { display:block; }
+.player-big { background:rgba(26,26,30,.85); color:#fff; border-radius:24px; padding:20px; border:1px solid rgba(255,255,255,.18); }
+.player-top { display:flex; gap:14px; align-items:center; min-width:0; }
+.player-top > div { min-width:0; }
+.player-cover { width:72px; min-width:72px; height:72px; border-radius:18px; background:#000; display:grid; place-items:center; font-size:12px; font-weight:900; color:#fff; }
+.player-title { font-size:21px; font-weight:900; line-height:1.15; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.player-artist { font-size:14px; color:#c8c8ce; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.seek { width:100%; height:5px; background:#333; border-radius:10px; }
+.time-row { display:flex; justify-content:space-between; font-size:13px; color:#aaa; margin-top:8px; }
+.controls { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:18px; }
+.ctrl-small, .ctrl-prev-next { width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.08); color:#fff; border:none; font-size:12px; font-weight:800; }
+.ctrl-play { width:78px; height:78px; border-radius:50%; background:#fff; color:#111; border:none; font-size:14px; font-weight:900; }
+.mini-player { position:fixed; left:calc(50% - 215px + 14px); bottom:22px; z-index:120; width:calc(100% - 28px); max-width:402px; background:rgba(255,255,255,.9); color:#111; border-radius:40px; padding:8px; display:flex; align-items:center; gap:10px; box-shadow:0 14px 35px rgba(0,0,0,.25); cursor:pointer; border:1px solid rgba(255,255,255,.65); }
+.mini-cover { width:44px; min-width:44px; height:44px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-weight:900; flex-shrink:0; font-size:10px; }
+.mini-play { width:52px; height:42px; border-radius:20px; background:#e8e8e8; border:none; color:#111; font-size:11px; font-weight:900; flex-shrink:0; }
+.song-row { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:12px; display:flex; gap:12px; align-items:center; cursor:pointer; width:100%; text-align:left; color:var(--text); margin-bottom:8px; min-width:0; }
+.song-row.active { border-color:#c81e1e; }
+.song-thumb { width:44px; min-width:44px; height:44px; border-radius:12px; background:#111; color:#fff; display:grid; place-items:center; font-weight:900; flex-shrink:0; font-size:10px; }
+.song-judul { color:var(--text); font-weight:800; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.song-artis { color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+.tab-row { display:flex; gap:8px; margin-bottom:12px; }
+.tab-btn { flex:1; padding:12px; border-radius:14px; border:1px solid var(--border); background:var(--card); color:var(--text); font-weight:800; font-size:13px; }
+.tab-btn.active { background:#111; color:#fff; }
+.drawer { position:fixed; top:0; right:-100%; width:86%; max-width:360px; height:100dvh; background:rgba(255,255,255,.92); color:var(--text); z-index:200; transition:right .4s ease; padding:20px; overflow-y:auto; box-shadow:-20px 0 50px rgba(0,0,0,.18); }
+[data-theme="dark"] .drawer { background:rgba(20,20,26,.94); }
+.drawer.open { right:0; }
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:.4s; z-index:190; }
+.overlay.show { opacity:1; pointer-events:auto; }
+.menu-item { display:flex; gap:12px; padding:13px 10px; border-radius:14px; cursor:pointer; font-weight:600; font-size:15px; align-items:center; border:none; background:transparent; width:100%; text-align:left; color:var(--text); }
+.menu-item:hover { background:#111; color:#fff; }
+.menu-item .ico { width:28px; min-width:28px; height:28px; border-radius:8px; background:rgba(0,0,0,.06); display:grid; place-items:center; font-size:10px; font-weight:900; }
+.profile-box { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px; min-width:0; }
+.profile-box > div { min-width:0; }
+.profile-avatar { width:52px; height:52px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-size:22px; font-weight:900; flex-shrink:0; }
+#toast { position:fixed; left:50%; bottom:160px; transform:translateX(-50%) translateY(20px); background:rgba(17,17,17,.92); color:#fff; padding:12px 18px; border-radius:30px; font-size:13px; opacity:0; transition:.35s; z-index:9999; white-space:nowrap; max-width:90%; overflow:hidden; }
+.page { display:none; padding:0 0 180px; }
+.page.active { display:block; }
+.upload-box { display:block; border:1px solid var(--border); border-radius:20px; padding:20px; text-align:center; background:var(--card); cursor:pointer; color:var(--text); }
+.upload-btn { display:inline-block; background:#111; color:#fff; padding:11px 18px; border-radius:12px; font-weight:700; font-size:14px; margin-top:10px; }
+.toggle { width:48px; height:26px; background:rgba(0,0,0,.2); border-radius:20px; position:relative; cursor:pointer; border:none; flex-shrink:0; }
+.toggle:after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.3s; }
+.toggle.on { background:#22c55e; }
+.toggle.on:after { left:25px; }
+.pro-lock { background:rgba(200,30,30,.12); border:1px solid rgba(200,30,30,.3); border-radius:16px; padding:14px; text-align:center; }
+.bg-video-preview { width:100%; height:140px; border-radius:16px; object-fit:cover; display:none; border:1px solid var(--border); margin-top:10px; background:#000; }
+.range-row { display:flex; align-items:center; gap:10px; margin-top:10px; }
+.range-row input { margin-top:0; }
+.zoom-btn { width:38px; min-width:38px; height:38px; border-radius:12px; border:1px solid var(--border); background:#111; color:#fff; font-size:18px; font-weight:900; }
+.type-tabs { display:flex; gap:8px; margin-top:12px; }
+.type-tabs button { flex:1; padding:12px; border-radius:14px; border:1px solid var(--border); background:var(--card); color:var(--text); font-weight:800; font-size:13px; }
+.type-tabs button.active { background:#111; color:#fff; }
+#fullPreview { position:fixed; inset:0; z-index:950; background:#000; display:none; flex-direction:column; }
+#fullPreview.show { display:flex; }
+#fullPreviewImg { flex:1; width:100%; object-fit:cover; touch-action:none; user-select:none; }
+#fullPreviewVideo { flex:1; width:100%; object-fit:cover; display:none; }
+.full-bar { padding:14px; background:rgba(0,0,0,.85); color:#fff; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.full-bar button { flex:1; padding:14px; border-radius:14px; border:none; font-weight:800; font-size:14px; min-width:90px; }
+.drag-box { position:relative; width:100%; height:170px; border-radius:16px; overflow:hidden; border:1px solid var(--border); background:#111; margin-top:12px; touch-action:none; cursor:grab; user-select:none; }
+.drag-box img, .drag-box video { position:absolute; width:100%; height:100%; object-fit:cover; object-position:var(--hero-x) var(--hero-y); left:0; top:0; pointer-events:none; transform:scale(var(--hero-zoom)); transform-origin:var(--hero-x) var(--hero-y); }
+.drag-hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.65); color:#fff; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:800; pointer-events:none; z-index:2; white-space:nowrap; }
+.fixed-bottom-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:88px; z-index:300; width:calc(100% - 28px); max-width:402px; display:none; gap:8px; background:rgba(0,0,0,.82); backdrop-filter:blur(16px); padding:10px; border-radius:18px; border:1px solid rgba(255,255,255,.22); }
+.fixed-bottom-bar button { flex:1; padding:14px; border-radius:14px; font-weight:800; font-size:14px; border:none; }
+.zoom-outside { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.55); padding:8px; border-radius:16px; margin-top:10px; border:1px solid rgba(255,255,255,.15); }
+.zoom-outside span { color:#fff; font-size:12px; font-weight:800; flex:1; text-align:center; }
+</style>
+</head>
+<body>
+<video id="bgVideo" muted loop playsinline autoplay></video>
+<div id="fullPreview">
+<img id="fullPreviewImg" src="" alt="">
+<video id="fullPreviewVideo" muted loop playsinline autoplay></video>
+<div style="padding:10px;background:rgba(0,0,0,.85);color:#fff;display:flex;gap:8px;align-items:center">
+<button onclick="zoomBgManual(-0.2)" style="padding:12px 16px;border-radius:12px;border:none;font-weight:900">Zoom -</button>
+<span id="fullZoomLabel" style="flex:1;text-align:center;font-size:13px;font-weight:800">Zoom 100% - Pinch 2 jari juga bisa</span>
+<button onclick="zoomBgManual(0.2)" style="padding:12px 16px;border-radius:12px;border:none;font-weight:900">Zoom +</button>
+<button onclick="resetZoomBg()" style="padding:12px;border-radius:12px;border:none;background:#fff;font-weight:800">Reset</button>
+</div>
+<div class="full-bar"><span id="fullPosLabel" style="font-size:12px;font-weight:800">50% - 50%</span><button style="background:#fff;color:#111" onclick="tutupFullPreview()">Batal / Keluar</button><button style="background:#25D366;color:#fff" onclick="simpanFullPreview()">Simpan</button></div>
+<p style="color:#fff;text-align:center;padding:0 14px 14px;font-size:12px">1 jari geser posisi, 2 jari cubit untuk zoom, atau pakai tombol Zoom - / + di atas.</p>
+</div>
+<div id="registerModal"><div class="register-card">
+<div id="registerBaru"><b style="font-size:22px;display:block;text-align:center">Daftar Akun KAZE</b><p style="font-size:13px;color:#a8a8b0;margin-top:6px;text-align:center">Daftar dulu. PRO tidak akan ke-reset.</p><label style="font-size:12px;font-weight:800;margin-top:14px;display:block">NAMA KAMU</label><input id="regNama" placeholder="Nama kamu" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff"><label style="font-size:12px;font-weight:800;margin-top:10px;display:block">EMAIL PALSU</label><input id="regEmail" placeholder="Tekan Generate" readonly style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff"><label style="font-size:12px;font-weight:800;margin-top:10px;display:block">PASSWORD</label><input id="regPass" type="text" placeholder="Tekan Generate" readonly style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff"><button class="btn btn-black" style="width:100%;margin-top:12px;background:#fff;color:#111" onclick="generateAkun()">Generate Email + Password Palsu</button><button class="btn btn-gold" style="width:100%;margin-top:10px" onclick="daftarAkun()">Daftar dan Masuk</button></div>
+<div id="registerSudah" style="display:none"><p style="font-size:12px;letter-spacing:3px;color:#ff6b6b;font-weight:800;text-align:center">KAZE - NEWERA</p><div class="wb-avatar" id="wbAvatar">V</div><div class="wb-name" id="welcomeBackNama">vinz</div><div class="wb-email" id="welcomeBackEmail">vinzo@gmail.com</div><div style="text-align:center;margin-top:10px"><span class="wb-badge" id="welcomeBackPro">PRO AKTIF</span></div><div class="wb-box"><b style="font-size:16px">Selamat Datang Balik</b><p style="font-size:13px;color:#a8a8b0;margin-top:6px">Lu udah pernah register bre.<br>Tidak perlu daftar lagi.</p></div><button class="wb-btn-main" onclick="masukLagi()">Masuk Lagi</button><button class="wb-btn-ghost" onclick="gantiAkunBaru()">Ganti Akun / Daftar Baru</button></div>
+<p style="font-size:11px;color:#777;margin-top:12px;text-align:center">Email palsu, cuma buat akun di web ini.</p></div></div>
+<div id="welcome"><div class="w-letters"><span class="w-letter">K</span><span class="w-letter">A</span><span class="w-letter">Z</span><span class="w-letter">E</span></div><div class="w-sub">NEWERA</div><div class="w-line"></div><div class="w-final">KAZE | NEWERA</div><p style="color:#888;font-size:12px;margin-top:16px">Tap layar untuk lewati</p></div>
+<div id="pageLoader"><div class="loader-logo"><div class="loader-letters"><span>K</span><span>A</span><span>Z</span><span>E</span></div><p>NEWERA</p></div><div class="loader-ring-wrap"><div class="loader-ring r1"></div><div class="loader-ring r2"></div><div class="loader-dots"><i></i><i></i><i></i></div></div><div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div><div class="loader-text">PINDAH TEMPAT</div><div class="loader-percent" id="loaderPercent">0%</div></div>
+<div class="app">
+<div class="top"><div class="flag">ID</div><div class="theme-switch"><button class="theme-opt active" id="btnLight" onclick="setTheme('light')">Terang</button><button class="theme-opt" id="btnDark" onclick="setTheme('dark')">Gelap</button></div><button class="menu-btn" onclick="openDrawer()"><span></span><span></span><span></span></button></div>
+<div id="page-home" class="page active">
+<div class="hero fm fm-d1"><div class="hero-css float-3d"><img id="heroImg" alt=""><video id="heroVideo" muted loop playsinline autoplay></video><div id="heroMediaOverlay"></div><div class="hero-text-wrap"><b>KAZE</b><span>NEWERA</span><p>Founder: KAZE</p></div></div>
+<div class="meta"><span id="clock">19:14:33</span><span>Selamat malam</span><span id="homeUser" style="margin-left:auto;font-weight:800"></span></div>
+<div class="welcome-line fm fm-d2"><b id="welcomeText">Welcome to KAZE NEWERA</b><span>Era baru circle KAZE - tempat kumpul, drama, dan piano chill.</span></div>
+<div class="desc-grid fm fm-d3" style="margin-top:14px"><b>APA ITU KAZE NEWERA?</b><br><span id="descText">KAZE NEWERA adalah era baru circle KAZE. Tempat kumpul player yang main serius, suka drama, tapi tetap solid. Founder KAZE.</span><br><br><b>Drama sepuasnya yang kamu mau.</b><br>Di sini drama jadi keluarga, bukan jadi musuh.</div>
+<div class="btn-row fm fm-d4"><button class="btn btn-black" onclick="document.getElementById('form').scrollIntoView({behavior:'smooth'})">Daftar OPTES</button><button class="btn btn-white" onclick="goTo('musik')">Musik Piano</button></div>
+<button class="wa-btn wa-btn-green fm-pop float-delay" onclick="bukaSaluranWA()"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span style="min-width:0;flex:1"><span class="wa-title">Saluran WA KAZE</span><span class="wa-sub">Ikuti update, info OPTES, dan pengumuman resmi</span></span><span style="margin-left:auto;font-weight:900">></span></button>
+<button class="pill fm-left float-slow" onclick="goTo('pro')" style="margin-top:10px"><span class="pill-icon">PR</span><div><b>Fitur PRO - Ubah Design + Zoom + 3D</b><div style="color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="proPillText">Chat admin 0197138894 untuk minta kode PRO</div></div><span style="margin-left:auto">></span></button>
+<button class="pill fm-right" onclick="goTo('musik')" style="margin-top:10px"><span class="pill-icon">PN</span><div><b>Piano Chill KAZE</b><div style="color:var(--muted);font-size:13px">Lagu piano work, tekan Play</div></div><span style="margin-left:auto">></span></button>
+<button class="pill fm-left" onclick="goTo('bantuan')" style="margin-top:10px"><span class="pill-icon">?</span><div><b>Bantuan - FAQ</b><div style="color:var(--muted);font-size:13px">FAQ, Report dan Feedback</div></div><span style="margin-left:auto">></span></button>
+<button class="pill fm-right" onclick="goTo('profil')" style="margin-top:10px"><span class="pill-icon">PF</span><div><b>Profil Kamu</b><div style="color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="profilPillText">Lihat akun + status PRO</div></div><span style="margin-left:auto">></span></button>
+</div>
+<div class="card reveal float-slow"><b>SYARAT OPTES</b><div class="check"><div class="check-num">1</div><div><b>Aktif</b><br><span style="color:var(--muted);font-size:14px">Bukan silent reader.</span></div></div><div class="check"><div class="check-num">2</div><div><b>Suka Drama</b><br><span style="color:var(--muted);font-size:14px">Drama sepuasnya yang kamu mau.</span></div></div><div class="check"><div class="check-num">3</div><div><b>Hormat Founder</b><br><span style="color:var(--muted);font-size:14px">Hormati KAZE.</span></div></div></div>
+<div class="card reveal" id="form"><b>FORM OPTES KAZE | NEWERA</b><p style="color:var(--muted);font-size:14px;margin-top:8px">Isi dengan jujur. Tekan Kirim, langsung masuk ke chat WA Admin <b>0197138894</b>.</p><input id="nama" placeholder="Nama kamu"><input id="wa" placeholder="Nomor WhatsApp kamu"><input id="game" placeholder="Game utama kamu"><textarea id="alasan" rows="3" placeholder="Kenapa mau masuk KAZE NEWERA?"></textarea><button class="btn btn-black" style="width:100%;margin-top:14px" onclick="daftarWA()">Kirim OPTES ke WA Admin 0197138894</button><button class="btn btn-white" style="width:100%;margin-top:10px" onclick="chatLangsung()">Chat Langsung 0197138894</button></div>
+</div>
+<div id="page-profil" class="page" style="padding:0 14px 110px">
+<h1 style="margin:14px 0 6px">Profil</h1><div class="profile-box fm fm-d1" style="margin-bottom:14px"><div class="profile-avatar" id="profilAvatar">K</div><div style="flex:1"><b id="profilNama" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Belum Daftar</b><br><span id="profilEmail" style="font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">-</span><br><span id="profilStatus" style="display:inline-block;margin-top:8px;background:#c81e1e;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800">PRO BELUM AKTIF</span></div></div>
+<div class="card reveal" style="margin:0 0 14px"><b>Status PRO</b><p id="profilProText" style="color:var(--muted);font-size:14px;margin-top:8px">Kamu belum PRO.</p><button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="goTo('pro')">Buka Fitur PRO</button></div>
+<button class="btn btn-white" style="width:100%" onclick="goTo('home')">Balik ke Beranda</button>
+</div>
+<div id="page-bantuan" class="page" style="padding:0 14px 110px">
+<h1 style="margin:14px 0 6px">Bantuan</h1>
+<div class="card fm fm-d1" style="margin:0 0 14px"><b>FAQ</b><div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Apa itu KAZE NEWERA? <span>V</span></button><div class="faq-a">Era baru circle KAZE. Founder KAZE.</div></div><div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Kenapa video tidak bisa? <span>V</span></button><div class="faq-a">Kalau MOV / HEVC dari iPhone, browser tidak bisa putar. Harus MP4.</div></div><div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Lagu kok tidak bunyi? <span>V</span></button><div class="faq-a">HP block autoplay. Tekan Play sekali, langsung bunyi.</div></div><div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Gimana cara keluar dari zoom foto? <span>V</span></button><div class="faq-a">Tekan tombol Batal / Keluar di bawah, atau tekan Reset di dalam Fitur PRO. Bisa juga pinch 2 jari rapatkan.</div></div></div>
+<div class="card reveal" style="margin:0 0 14px"><b>Report - Langsung ke Admin 0197138894</b><p style="font-size:12px;color:var(--muted);margin-top:6px">Tulis laporan, tekan Kirim, langsung buka WhatsApp Admin 0197138894.</p><textarea id="reportText" rows="3" placeholder="Tulis laporan..."></textarea><button class="btn btn-black" style="width:100%;margin-top:12px" onclick="kirimReport()">Kirim Report ke WA Admin 0197138894</button></div>
+<button class="btn btn-white" style="width:100%" onclick="goTo('home')">Balik</button>
+</div>
+<div id="page-pro" class="page" style="padding:0 14px 110px">
+<h1 style="margin:14px 0 6px">Fitur PRO</h1>
+<div class="card fm fm-d1 float-slow" style="margin:0 0 14px;text-align:center"><b>Unlock PRO dengan License Key</b><div id="proStatusBox" class="pro-lock" style="margin-top:14px"><b id="proStatusText">Belum PRO - Terkunci</b></div></div>
+<div class="card fm fm-d2" style="margin:0 0 14px"><b>1. Chat Admin</b><p style="color:var(--muted);font-size:14px;margin-top:6px">Chat WA Admin <b>0197138894</b> untuk minta License Key. Semua pesan masuk ke nomor ini.</p><button class="wa-btn wa-btn-green" onclick="chatAdminPro()" style="margin-top:12px"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span style="min-width:0;flex:1"><span class="wa-title">Chat Admin 0197138894</span><span class="wa-sub">Minta Kode PRO</span></span><span style="margin-left:auto;font-weight:900">></span></button></div>
+<div class="card fm fm-d3" style="margin:0 0 14px"><b>2. Isi License Key</b><input id="licenseInput" placeholder="Paste License Key..."><button class="btn btn-black" style="width:100%;margin-top:12px" onclick="unlockPro()">Unlock PRO</button><p id="licenseHasil" style="font-size:13px;color:var(--muted);margin-top:10px;text-align:center"></p></div>
+<div class="card reveal" id="proCustomCard" style="margin:0 0 14px;opacity:.5;pointer-events:none"><b>3. Background - Foto / Video + Zoom + Burem + Kecerahan</b><p style="color:var(--muted);font-size:14px;margin-top:6px" id="proCustomText">Terkunci. Unlock PRO dulu.</p>
+<div class="zoom-outside"><button class="zoom-btn" onclick="zoomBgManual(-0.2)">-</button><span id="bgZoomOutsideLabel">Zoom Background 100%</span><button class="zoom-btn" onclick="zoomBgManual(0.2)">+</button><button class="zoom-btn" style="background:#fff;color:#111;font-size:12px;width:52px" onclick="resetZoomBg()">Reset</button></div>
+<div class="type-tabs"><button id="tabFotoBtn" class="active" onclick="gantiBgType('foto')">Foto</button><button id="tabVideoBtn" onclick="gantiBgType('video')">Video MP4</button></div>
+<div id="bgFotoBox" style="margin-top:12px"><label class="upload-box"><b>Pilih Foto Galeri - Bebas Berapa MB - IndexedDB</b><span class="upload-btn">Pilih Foto</span><input type="file" id="bgInput" accept="image/*" style="display:none" onchange="uploadBackground(event)"></label><p id="bgUploadStatus" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center"></p></div>
+<div id="bgVideoBox" style="margin-top:12px;display:none"><label class="upload-box"><b>Upload Video MP4</b><span class="upload-btn" style="background:#c81e1e">Pilih Video MP4</span><input type="file" id="bgVideoInput" accept="video/mp4,video/webm,video/*" style="display:none" onchange="uploadBackgroundVideo(event)"></label><video id="bgVideoPreview" class="bg-video-preview" muted loop playsinline controls></video><p id="bgVideoError" style="font-size:12px;color:#c81e1e;margin-top:8px;text-align:center;display:none;font-weight:800"></p></div>
+<button class="btn btn-black" style="width:100%;margin-top:12px" onclick="bukaFullPreview()">Buka Full Preview - Pinch + Geser Bebas</button>
+<div class="range-row"><span style="font-size:13px;font-weight:700">Zoom Background - Slider</span><input type="range" id="bgZoomSlider" min="0.6" max="2.5" step="0.05" value="1" oninput="setBgZoom(this.value)"><span id="bgZoomVal" style="font-size:12px">100%</span></div>
+<div class="range-row"><span style="font-size:13px;font-weight:700">Kecerahan Background</span><input type="range" min="0.6" max="1.3" step="0.05" value="1" oninput="setBgBright(this.value)"><span id="brightVal" style="font-size:12px">100%</span></div>
+<div class="range-row"><span style="font-size:13px;font-weight:700">Burem Background</span><input type="range" id="bgBlurSlider" min="0" max="12" step="0.5" value="0" oninput="setBgBlur(this.value)"><span id="blurVal" style="font-size:12px">0px</span></div>
+<p style="font-size:12px;color:var(--muted);margin-top:8px">Burem cuma untuk Background. Hero tidak ikut burem, Hero tetap tajam.</p>
+<button class="btn btn-white" style="width:100%;margin-top:12px" onclick="resetBackground()">Hapus - Balik ke Grid + Reset Zoom + Reset Burem</button></div>
+<div class="card reveal" id="proEditCard" style="margin:0 0 14px;opacity:.5;pointer-events:none"><b>4. Hero KAZE - Foto / Video + Zoom + Tanpa Burem + Tanpa Grid</b><p style="color:var(--muted);font-size:14px;margin-top:6px">Zoom Hero cuma ada di sini, di Fitur PRO. Di Beranda tidak ada zoom. Hero selalu tajam, tidak ada burem.</p>
+<div class="zoom-outside"><button class="zoom-btn" onclick="zoomHeroManual(-0.2)">-</button><span id="heroZoomOutsideLabel2">Zoom Hero 100%</span><button class="zoom-btn" onclick="zoomHeroManual(0.2)">+</button><button class="zoom-btn" style="background:#fff;color:#111;font-size:12px;width:52px" onclick="resetZoomHero()">Reset</button></div>
+<p style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6">Tombol Keluar / Simpan ada di bar hitam bawah layar, selalu nempel, tidak ketutup foto.</p>
+<div class="type-tabs"><button id="heroFotoBtn" class="active" onclick="gantiHeroType('foto')">Foto Hero</button><button id="heroVideoBtn" onclick="gantiHeroType('video')">Video Hero</button></div>
+<div id="heroFotoBox" style="margin-top:12px"><label class="upload-box"><b>Upload Foto Hero - Bebas MB - Tanpa Burem</b><span class="upload-btn">Pilih Foto Hero</span><input type="file" id="heroImgInput" accept="image/*" style="display:none" onchange="uploadHeroFoto(event)"></label><p id="heroUploadStatus" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center"></p></div>
+<div id="heroVideoBox" style="margin-top:12px;display:none"><label class="upload-box"><b>Upload Video Hero MP4</b><span class="upload-btn" style="background:#c81e1e">Pilih Video Hero</span><input type="file" id="heroVideoInput" accept="video/mp4,video/webm,video/*" style="display:none" onchange="uploadHeroVideo(event)"></label><video id="heroVideoPreview" class="bg-video-preview" muted loop playsinline controls></video><p id="heroVideoError" style="font-size:12px;color:#c81e1e;margin-top:8px;text-align:center;display:none;font-weight:800"></p></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span style="font-size:13px;font-weight:800">Sembunyikan Teks KAZE</span><button class="toggle" id="hideHeroToggle" onclick="toggleHideHeroText()"></button></div>
+<p style="font-size:13px;font-weight:800;margin-top:16px">Geser + Pinch Foto Hero Manual - Di Kotak Ini - Cuma Di PRO</p><div class="drag-box" id="heroDragBox"><img id="heroDragImg" src="" alt="" style="display:none"><video id="heroDragVideo" src="" muted loop playsinline style="display:none"></video><div class="drag-hint" id="heroDragHint">1 jari geser - 2 jari pinch zoom</div></div><p id="heroPosLabel" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">Posisi Hero: 50% - 50%</p>
+<div class="range-row"><span style="font-size:13px;font-weight:700">Zoom Hero - Slider - Cuma Di PRO</span><input type="range" id="heroZoomSlider" min="0.6" max="2.5" step="0.05" value="1" oninput="setHeroZoom(this.value)"><span id="heroZoomVal" style="font-size:12px">100%</span></div>
+<button class="btn btn-white" style="width:100%;margin-top:10px" onclick="hapusHeroMedia()">Hapus Hero - Balik ke Warna</button>
+<label style="font-size:12px;font-weight:800;margin-top:16px;display:block">TEKS WELCOME</label><input id="editWelcome" placeholder="Welcome to KAZE NEWERA"><label style="font-size:12px;font-weight:800;margin-top:10px;display:block">DESKRIPSI</label><textarea id="editDesc" rows="3" placeholder="Deskripsi..."></textarea><button class="btn btn-black" style="width:100%;margin-top:14px" onclick="simpanEditHome()">Simpan Beranda</button></div>
+<button class="btn btn-white" style="width:100%" onclick="goTo('home')">Balik</button>
+</div>
+<div id="page-musik" class="page" style="padding:0 14px 110px">
+<h1 style="margin:14px 0 6px">Piano Chill</h1><p style="color:var(--muted);font-size:14px;margin-bottom:14px">Tekan Play sekali untuk bunyi.</p>
+<div class="player-big fm fm-d1 float-slow"><div class="player-top"><div class="player-cover" id="playerCover">LAGU</div><div style="min-width:0"><div class="player-title" id="playerTitle">Piano Moment</div><div class="player-artist" id="playerArtist">KAZE Piano - Tekan Play</div><div style="font-size:12px;color:#22c55e;margin-top:6px;font-weight:700" id="playerStatus">SIAP - TEKAN PLAY</div></div></div><div style="margin-top:18px"><input type="range" class="seek" id="seekBar" value="0" min="0" max="100" step="0.1" oninput="seekMusik(this.value)"><div class="time-row"><span id="timeNow">0:00</span><span id="timeTotal">0:00</span></div></div><div class="controls"><button class="ctrl-small" onclick="stopMusik()">Stop</button><button class="ctrl-prev-next" onclick="prevLagu()">Prev</button><button class="ctrl-play" id="playBtnBig" onclick="togglePlay()">Play</button><button class="ctrl-prev-next" onclick="nextLagu()">Next</button></div><div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:16px"><b style="font-size:13px;color:#fff">Loop Selamanya untuk Lagu Pribadi</b><p style="font-size:12px;color:#aaa;margin-top:4px;line-height:1.6">Diulang terus sampai tekan Stop atau tutup web. Ganti harus manual.</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span style="font-size:13px;color:#fff">Ulang Terus</span><button class="toggle on" id="loopToggle" onclick="toggleLoop()"></button></div></div><audio id="audioPlayer" preload="metadata"></audio></div>
+<div style="margin-top:20px" class="tab-row"><button class="tab-btn active" id="tabSemua" onclick="gantiTab('semua')">Semua Piano</button><button class="tab-btn" id="tabHistory" onclick="gantiTab('history')">History</button><button class="tab-btn" id="tabUpload" onclick="gantiTab('upload')">Lagu Pribadi</button></div>
+<div style="position:relative;margin-bottom:12px"><input id="cariInput" placeholder="Cari piano..." oninput="cariMusik(this.value)" style="padding-left:42px"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%)">Cari</span></div>
+<div id="daftarLagu"></div><div id="historyBox" style="display:none"></div><div id="uploadBox" style="display:none"></div>
+<h3 style="margin:18px 0 10px">Upload Lagu Pribadi</h3><label class="upload-box"><b>Upload Lagu Pribadi - Loop Selamanya</b><span class="upload-btn">Pilih Lagu</span><input type="file" id="fileInput" accept="audio/*,video/mp4,video/*,.mp3,.mp4,.m4a,.wav" multiple style="display:none" onchange="uploadLagu(event)"></label>
+</div>
+<div class="mini-player" id="miniPlayer" onclick="bukaPlayer()"><div class="mini-cover" id="miniCover">LAGU</div><div style="flex:1;min-width:0"><b id="miniTitle" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Piano Moment</b><div id="miniTime">Tekan Play untuk bunyi</div></div><button class="mini-play" id="miniPlayBtn" onclick="event.stopPropagation();togglePlay()">Play</button></div>
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer"><div class="profile-box" style="margin-bottom:16px"><div class="profile-avatar" id="drawerAvatar">K</div><div style="flex:1"><b id="drawerNama" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Belum Daftar</b><br><span id="drawerEmail" style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">-</span><br><span id="drawerPro" style="display:inline-block;margin-top:6px;background:#c81e1e;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800">PRO BELUM AKTIF</span></div></div><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px;line-height:1.1;font-weight:900">Kaze<br>NEWERA</h2><button onclick="closeDrawer()" style="width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text)">Tutup</button></div><p style="font-size:12px;color:#999;margin:18px 0 8px;font-weight:700">PILIH TEMA</p><div class="theme-switch" style="width:100%;justify-content:center"><button class="theme-opt active" id="btnLight2" onclick="setTheme('light')" style="flex:1">Putih</button><button class="theme-opt" id="btnDark2" onclick="setTheme('dark')" style="flex:1">Hitam</button></div><p style="font-size:12px;color:#999;margin:18px 0 8px;font-weight:700">MENU</p><button class="menu-item" onclick="goTo('home');closeDrawer()"><span class="ico">HM</span> Utama</button><button class="menu-item" onclick="goTo('profil');closeDrawer()"><span class="ico">PF</span> Profil</button><button class="menu-item" onclick="goTo('musik');closeDrawer()"><span class="ico">PN</span> Musik Piano</button><button class="menu-item" onclick="goTo('pro');closeDrawer()"><span class="ico">PR</span> Fitur PRO <span id="proBadgeDrawer" style="margin-left:auto;font-size:11px;background:#c81e1e;color:#fff;padding:3px 8px;border-radius:20px">Belum PRO</span></button><button class="wa-btn" onclick="bukaSaluranWA()"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span style="min-width:0;flex:1"><span class="wa-title">Saluran WA KAZE</span><span class="wa-sub">Update resmi</span></span></button><button class="wa-btn" onclick="chatLangsung()" style="margin-top:10px"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span style="min-width:0;flex:1"><span class="wa-title">Chat WA 0197138894</span><span class="wa-sub">Chat langsung ke Admin</span></span></button></div>
+<div id="toast">OK</div>
+</div>
+<div id="heroBottomBar" class="fixed-bottom-bar"><button style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)" onclick="keluarDariHero()">Keluar</button><button style="background:#25D366;color:#fff" onclick="simpanFotoHero()">Simpan Foto Hero</button></div>
+<div id="bgBottomBar" class="fixed-bottom-bar"><button style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)" onclick="goTo('home')">Keluar</button><button style="background:#25D366;color:#fff" onclick="simpanFotoBackground()">Simpan Background</button></div>
+<script>
+const NOMOR_KAZE_LINK = "60197138894";
+const NOMOR_ADMIN_TAMPIL = "0197138894";
+const LINK_SALURAN_WA = "https://whatsapp.com/channel/0029VbEXvUG1SWssWlrmr50x";
+const LICENSE_KEY_PRO = "KazeNewera2027FfwsxdrKazettalp112266X9Q2";
+let kazeDB = null;
+function bukaDB() { return new Promise(function(resolve, reject) { if (kazeDB) { resolve(kazeDB); return; } let req = indexedDB.open('kaze-newera-db', 1); req.onupgradeneeded = function(e) { let db = e.target.result; if (!db.objectStoreNames.contains('foto')) { db.createObjectStore('foto'); } }; req.onsuccess = function(e) { kazeDB = e.target.result; resolve(kazeDB); }; req.onerror = function() { reject(req.error); }; }); }
+function simpanFotoDB(kunci, blob) { return bukaDB().then(function(db) { return new Promise(function(resolve, reject) { let tx = db.transaction('foto', 'readwrite'); tx.objectStore('foto').put(blob, kunci); tx.oncomplete = function() { resolve(true); }; tx.onerror = function() { reject(tx.error); }; }); }); }
+function ambilFotoDB(kunci) { return bukaDB().then(function(db) { return new Promise(function(resolve) { let tx = db.transaction('foto', 'readonly'); let req = tx.objectStore('foto').get(kunci); req.onsuccess = function() { resolve(req.result || null); }; req.onerror = function() { resolve(null); }; }); }); }
+function hapusFotoDB(kunci) { return bukaDB().then(function(db) { return new Promise(function(resolve) { let tx = db.transaction('foto', 'readwrite'); tx.objectStore('foto').delete(kunci); tx.oncomplete = function() { resolve(true); }; }); }); }
+if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().then(function() {}); }
+let lockCount = 0;
+function lockScrollTerbatas() { lockCount++; document.body.style.overflow = 'hidden'; }
+function unlockScrollTerbatas() { lockCount = Math.max(0, lockCount - 1); if (lockCount === 0) { document.body.style.overflow = ''; } }
+function paksaBukaSemuaLock() { lockCount = 0; document.body.style.overflow = ''; }
+// SEMUA KE ADMIN 0197138894 - SATU NOMOR SAJA
+function bukaWAAdmin(pesan) { window.open('https://wa.me/' + NOMOR_KAZE_LINK + '?text=' + encodeURIComponent(pesan), '_blank'); }
+function bukaSaluranWA() { window.open(LINK_SALURAN_WA, '_blank'); toast('Membuka Saluran WA KAZE'); }
+function chatLangsung() { bukaWAAdmin('Halo Admin KAZE, saya mau OPTES masuk KAZE | NEWERA'); }
+function chatAdminPro() { bukaWAAdmin('Halo Admin KAZE, saya mau minta kode verifikasi unlock PRO KAZE NEWERA.'); }
+function daftarWA() { const n = document.getElementById('nama').value.trim(); const w = document.getElementById('wa').value.trim(); const game = document.getElementById('game').value.trim(); const alasan = document.getElementById('alasan').value.trim(); if (!n || !w) { toast('Isi nama dan nomor WA dulu'); return; } bukaWAAdmin('OPTES KAZE | NEWERA - Ke Admin ' + NOMOR_ADMIN_TAMPIL + '\n\nNama: ' + n + '\nWA: ' + w + '\nGame: ' + game + '\nAlasan: ' + alasan); toast('OPTES dikirim ke Admin ' + NOMOR_ADMIN_TAMPIL); }
+function kirimReport() { const t = document.getElementById('reportText').value.trim(); if (!t) { toast('Tulis laporan dulu'); return; } let akun = getAkun(); let nama = akun ? akun.nama : 'Belum Daftar'; bukaWAAdmin('REPORT KAZE NEWERA - Ke Admin ' + NOMOR_ADMIN_TAMPIL + '\n\nDari: ' + nama + '\nLaporan: ' + t); toast('Report dikirim ke Admin ' + NOMOR_ADMIN_TAMPIL); document.getElementById('reportText').value = ''; }
+function toggleFaq(btn) { let item = btn.parentElement; let open = item.classList.contains('open'); document.querySelectorAll('.faq-item').forEach(e => e.classList.remove('open')); if (!open) item.classList.add('open'); }
+function bukaRegister() { document.getElementById('registerModal').classList.add('show'); lockScrollTerbatas(); }
+function tutupRegister() { document.getElementById('registerModal').classList.remove('show'); unlockScrollTerbatas(); }
+function randomStr(n) { let s = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; let r = ''; for (let i=0;i<n;i++) r += s[Math.floor(Math.random()*s.length)]; return r; }
+function generateAkun() { let nama = document.getElementById('regNama').value.trim() || 'Kaze'; let clean = nama.toLowerCase().replace(/[^a-z0-9]/g,'') || 'kaze'; document.getElementById('regEmail').value = clean + randomStr(4).toLowerCase() + '@kazenewera.fake'; document.getElementById('regPass').value = 'Kaze' + randomStr(6) + '2027'; toast('Email + Password palsu berhasil'); }
+function daftarAkun() { let nama = document.getElementById('regNama').value.trim(); let email = document.getElementById('regEmail').value.trim(); let pass = document.getElementById('regPass').value.trim(); if (!nama) { toast('Isi nama dulu'); return; } if (!email || !pass) { generateAkun(); email = document.getElementById('regEmail').value; pass = document.getElementById('regPass').value; } localStorage.setItem('kaze-akun', JSON.stringify({ nama, email, pass })); tutupRegister(); updateProfilUI(); toast('Selamat datang ' + nama); }
+function getAkun() { try { return JSON.parse(localStorage.getItem('kaze-akun') || 'null'); } catch(e) { return null; } }
+function masukLagi() { tutupRegister(); toast('Selamat datang balik'); }
+function gantiAkunBaru() { document.getElementById('registerBaru').style.display = 'block'; document.getElementById('registerSudah').style.display = 'none'; }
+function updateProfilUI() {
+let akun = getAkun(); let pro = isPro(); let nama = akun ? akun.nama : 'Belum Daftar'; let email = akun ? akun.email : '-'; let huruf = nama ? nama[0].toUpperCase() : 'K';
+['profilAvatar','drawerAvatar'].forEach(id => { let e = document.getElementById(id); if (e) e.textContent = huruf; });
+['profilNama','drawerNama'].forEach(id => { let e = document.getElementById(id); if (e) e.textContent = nama; });
+['profilEmail','drawerEmail'].forEach(id => { let e = document.getElementById(id); if (e) e.textContent = email; });
+let st = pro ? 'PRO AKTIF' : 'PRO BELUM AKTIF'; let col = pro ? '#22c55e' : '#c81e1e';
+['profilStatus','drawerPro','proBadgeDrawer'].forEach(id => { let e = document.getElementById(id); if (e) { e.textContent = st; e.style.background = col; } });
+let h = document.getElementById('homeUser'); if (h) h.textContent = akun ? 'Halo, ' + nama : '';
+let pp = document.getElementById('profilProText'); if (pp) pp.textContent = pro ? 'Kamu sudah PRO.' : 'Kamu belum PRO. Chat admin 0197138894.';
+let pill = document.getElementById('profilPillText'); if (pill) pill.textContent = akun ? nama + ' - ' + st : 'Lihat akun';
+let proPill = document.getElementById('proPillText'); if (proPill) proPill.textContent = pro ? 'PRO Aktif' : 'Chat admin 0197138894';
+if (!akun) { document.getElementById('registerBaru').style.display = 'block'; document.getElementById('registerSudah').style.display = 'none'; setTimeout(bukaRegister, 800); }
+else { document.getElementById('registerBaru').style.display = 'none'; document.getElementById('registerSudah').style.display = 'block'; document.getElementById('welcomeBackNama').textContent = akun.nama; document.getElementById('welcomeBackEmail').textContent = akun.email; document.getElementById('wbAvatar').textContent = huruf; let wb = document.getElementById('welcomeBackPro'); if (wb) { wb.textContent = st; wb.style.background = col; } setTimeout(bukaRegister, 800); }
+}
+function isPro() { return localStorage.getItem('kaze-pro') === 'true'; }
+function updateProUI() {
+let pro = isPro(); let st = document.getElementById('proStatusText'); let box = document.getElementById('proStatusBox');
+if (pro) { if (st) st.textContent = 'PRO AKTIF'; if (box) { box.style.background = 'rgba(37,211,102,.15)'; } document.getElementById('proCustomCard').style.opacity = '1'; document.getElementById('proCustomCard').style.pointerEvents = 'auto'; document.getElementById('proEditCard').style.opacity = '1'; document.getElementById('proEditCard').style.pointerEvents = 'auto'; document.getElementById('proCustomText').textContent = 'PRO aktif. Background bisa diatur burem, Hero tetap tajam.'; }
+else { if (st) st.textContent = 'Belum PRO - Terkunci'; document.getElementById('proCustomCard').style.opacity = '.5'; document.getElementById('proCustomCard').style.pointerEvents = 'none'; document.getElementById('proEditCard').style.opacity = '.5'; document.getElementById('proEditCard').style.pointerEvents = 'none'; }
+updateProfilUI();
+}
+function unlockPro() { let input = document.getElementById('licenseInput').value.trim(); let hasil = document.getElementById('licenseHasil'); if (!input) { toast('Isi License Key dulu'); return; } if (input === LICENSE_KEY_PRO) { localStorage.setItem('kaze-pro', 'true'); updateProUI(); hasil.textContent = 'PRO berhasil'; toast('PRO AKTIF'); } else { hasil.textContent = 'License Key salah. Chat admin 0197138894.'; toast('License Key salah'); } }
+let bgX = parseFloat(localStorage.getItem('kaze-bg-x') || '50'); let bgY = parseFloat(localStorage.getItem('kaze-bg-y') || '50'); let bgZoom = parseFloat(localStorage.getItem('kaze-bg-zoom') || '1'); let bgBlur = parseFloat(localStorage.getItem('kaze-bg-blur') || '0'); let heroX = parseFloat(localStorage.getItem('kaze-hero-x') || '50'); let heroY = parseFloat(localStorage.getItem('kaze-hero-y') || '50'); let heroZoom = parseFloat(localStorage.getItem('kaze-hero-zoom') || '1'); let tempBgX = 50, tempBgY = 50;
+function syncZoomLabels() {
+let bgP = Math.round(bgZoom * 100) + '%'; let heroP = Math.round(heroZoom * 100) + '%';
+let a = document.getElementById('bgZoomOutsideLabel'); if (a) a.textContent = 'Zoom Background ' + bgP;
+let b = document.getElementById('heroZoomOutsideLabel2'); if (b) b.textContent = 'Zoom Hero ' + heroP;
+let d = document.getElementById('fullZoomLabel'); if (d) d.textContent = 'Zoom ' + bgP + ' - Pinch 2 jari juga bisa';
+let e = document.getElementById('bgZoomSlider'); if (e) e.value = bgZoom;
+let f = document.getElementById('heroZoomSlider'); if (f) f.value = heroZoom;
+let g = document.getElementById('bgZoomVal'); if (g) g.textContent = bgP;
+let h = document.getElementById('heroZoomVal'); if (h) h.textContent = heroP;
+}
+function zoomBgManual(delta) { setBgZoom(Math.max(0.6, Math.min(2.5, bgZoom + delta))); }
+function zoomHeroManual(delta) { setHeroZoom(Math.max(0.6, Math.min(2.5, heroZoom + delta))); }
+function resetZoomBg() { setBgZoom(1); applyBgPos(50, 50, true); toast('Zoom Background di-reset ke 100%'); }
+function resetZoomHero() { setHeroZoom(1); applyHeroPos(50, 50); toast('Zoom Hero di-reset ke 100%'); }
+function gantiBgType(t) { document.getElementById('tabFotoBtn').classList.toggle('active', t === 'foto'); document.getElementById('tabVideoBtn').classList.toggle('active', t === 'video'); document.getElementById('bgFotoBox').style.display = t === 'foto' ? 'block' : 'none'; document.getElementById('bgVideoBox').style.display = t === 'video' ? 'block' : 'none'; tampilkanBarBg(); }
+function gantiHeroType(t) { document.getElementById('heroFotoBtn').classList.toggle('active', t === 'foto'); document.getElementById('heroVideoBtn').classList.toggle('active', t === 'video'); document.getElementById('heroFotoBox').style.display = t === 'foto' ? 'block' : 'none'; document.getElementById('heroVideoBox').style.display = t === 'video' ? 'block' : 'none'; tampilkanBarHero(); }
+function tampilkanBarHero() { document.getElementById('heroBottomBar').style.display = 'flex'; document.getElementById('bgBottomBar').style.display = 'none'; }
+function tampilkanBarBg() { document.getElementById('bgBottomBar').style.display = 'flex'; document.getElementById('heroBottomBar').style.display = 'none'; }
+function sembunyikanSemuaBar() { document.getElementById('heroBottomBar').style.display = 'none'; document.getElementById('bgBottomBar').style.display = 'none'; }
+function applyBgPos(x, y, save) { bgX = Math.max(0, Math.min(100, x)); bgY = Math.max(0, Math.min(100, y)); document.documentElement.style.setProperty('--bg-x', bgX + '%'); document.documentElement.style.setProperty('--bg-y', bgY + '%'); document.getElementById('bgVideo').style.objectPosition = bgX + '% ' + bgY + '%'; if (save !== false) { localStorage.setItem('kaze-bg-x', bgX); localStorage.setItem('kaze-bg-y', bgY); } }
+function setBgZoom(v) { bgZoom = parseFloat(v); document.documentElement.style.setProperty('--bg-zoom', bgZoom); localStorage.setItem('kaze-bg-zoom', bgZoom); syncZoomLabels(); }
+function setHeroZoom(v) { heroZoom = parseFloat(v); document.documentElement.style.setProperty('--hero-zoom', heroZoom); localStorage.setItem('kaze-hero-zoom', heroZoom); syncZoomLabels(); }
+// BUREM CUMA UNTUK BACKGROUND - HERO TIDAK IKUT
+function setBgBlur(v) { bgBlur = parseFloat(v); document.documentElement.style.setProperty('--bg-blur', bgBlur + 'px'); let el = document.getElementById('blurVal'); if (el) el.textContent = bgBlur + 'px'; let s = document.getElementById('bgBlurSlider'); if (s) s.value = bgBlur; localStorage.setItem('kaze-bg-blur', bgBlur); }
+function bukaFullPreview() { if (!isPro()) { toast('Unlock PRO dulu'); return; } ambilFotoDB('kaze-bg-foto').then(function(blob) { let img = document.getElementById('fullPreviewImg'); let vid = document.getElementById('fullPreviewVideo'); tempBgX = bgX; tempBgY = bgY; if (document.documentElement.getAttribute('data-video') === 'on') { img.style.display = 'none'; vid.style.display = 'block'; vid.src = document.getElementById('bgVideo').src; vid.play().catch(function() {}); } else if (blob) { vid.style.display = 'none'; img.style.display = 'block'; img.src = URL.createObjectURL(blob); } else if (localStorage.getItem('kaze-custom-bg')) { vid.style.display = 'none'; img.style.display = 'block'; img.src = localStorage.getItem('kaze-custom-bg'); } else { toast('Upload foto / video dulu'); return; } document.getElementById('fullPreview').classList.add('show'); lockScrollTerbatas(); updateFullLabel(); syncZoomLabels(); }); }
+function updateFullLabel() { document.getElementById('fullPosLabel').textContent = Math.round(tempBgX) + '% - ' + Math.round(tempBgY) + '% - Zoom ' + Math.round(bgZoom * 100) + '%'; }
+function tutupFullPreview() { document.getElementById('fullPreview').classList.remove('show'); unlockScrollTerbatas(); applyBgPos(bgX, bgY, false); toast('Keluar dari Full Preview'); }
+function simpanFullPreview() { applyBgPos(tempBgX, tempBgY, true); document.getElementById('fullPreview').classList.remove('show'); unlockScrollTerbatas(); toast('Posisi tersimpan'); }
+(function initPinchFull() {
+let box = document.getElementById('fullPreview'); let pointers = new Map(); let startDist = 0; let startZoom = 1; let lastX = 0; let lastY = 0; let lastTempX = 50; let lastTempY = 50; let locked = false;
+function getDist() { let pts = Array.from(pointers.values()); if (pts.length < 2) return 0; let dx = pts[0].x - pts[1].x; let dy = pts[0].y - pts[1].y; return Math.sqrt(dx*dx + dy*dy); }
+box.addEventListener('pointerdown', function(e) { if (e.target.closest('button') || e.target.closest('.full-bar')) return; pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!locked) { lockScrollTerbatas(); locked = true; } if (pointers.size === 1) { lastX = e.clientX; lastY = e.clientY; lastTempX = tempBgX; lastTempY = tempBgY; } if (pointers.size === 2) { startDist = getDist(); startZoom = bgZoom; } try { box.setPointerCapture(e.pointerId); } catch(err) {} });
+box.addEventListener('pointermove', function(e) { if (!pointers.has(e.pointerId)) return; e.preventDefault(); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pointers.size === 1) { tempBgX = Math.max(0, Math.min(100, lastTempX + (e.clientX - lastX) / window.innerWidth * 100)); tempBgY = Math.max(0, Math.min(100, lastTempY + (e.clientY - lastY) / window.innerHeight * 100)); document.getElementById('fullPreviewImg').style.objectPosition = tempBgX + '% ' + tempBgY + '%'; document.getElementById('fullPreviewVideo').style.objectPosition = tempBgX + '% ' + tempBgY + '%'; updateFullLabel(); } if (pointers.size === 2) { let d = getDist(); if (startDist > 0) { setBgZoom(Math.max(0.6, Math.min(2.5, startZoom * (d / startDist)))); } } });
+function endPinch(e) { pointers.delete(e.pointerId); if (pointers.size === 0 && locked) { unlockScrollTerbatas(); locked = false; } }
+box.addEventListener('pointerup', endPinch); box.addEventListener('pointercancel', endPinch);
+})();
+function uploadBackground(e) {
+if (!isPro()) { toast('Unlock PRO dulu'); return; }
+let file = e.target.files[0]; if (!file) return;
+let status = document.getElementById('bgUploadStatus');
+if (status) status.textContent = 'Upload: ' + file.name + ' - ' + (file.size / 1024 / 1024).toFixed(2) + ' MB - Sedang simpan...';
+simpanFotoDB('kaze-bg-foto', file).then(function() {
+let url = URL.createObjectURL(file);
+document.documentElement.style.setProperty('--custom-bg', "url('" + url + "')");
+document.documentElement.setAttribute('data-custom', 'on');
+document.documentElement.removeAttribute('data-video');
+let v = document.getElementById('bgVideo'); v.pause(); v.removeAttribute('src'); v.load();
+try { localStorage.removeItem('kaze-custom-bg'); } catch(err) {}
+if (status) status.textContent = 'Berhasil - ' + (file.size / 1024 / 1024).toFixed(2) + ' MB tersimpan permanen';
+toast('Foto background ' + (file.size / 1024 / 1024).toFixed(1) + ' MB berhasil');
+}).catch(function(err) { if (status) status.textContent = 'Gagal: ' + err.message; toast('Gagal simpan, storage HP penuh'); });
+e.target.value = '';
+}
+function cekVideoBisa(file) { let n = (file.name || '').toLowerCase(); let t = (file.type || '').toLowerCase(); if (n.endsWith('.mov') || t.includes('quicktime') || t.includes('hevc')) return { ok:false, msg:'Video MOV / HEVC dari iPhone tidak bisa diputar di browser. Ubah dulu ke MP4.' }; return { ok:true }; }
+function uploadBackgroundVideo(e) { if (!isPro()) { toast('Unlock PRO dulu'); return; } let file = e.target.files[0]; if (!file) return; let cek = cekVideoBisa(file); let errEl = document.getElementById('bgVideoError'); if (!cek.ok) { if (errEl) { errEl.style.display = 'block'; errEl.textContent = cek.msg; } toast('Video MOV tidak bisa, harus MP4'); e.target.value = ''; return; } if (errEl) errEl.style.display = 'none'; let url = URL.createObjectURL(file); let v = document.getElementById('bgVideo'); v.src = url; v.muted = true; v.loop = true; v.autoplay = true; v.play().catch(function() {}); document.documentElement.setAttribute('data-video', 'on'); document.documentElement.removeAttribute('data-custom'); let prev = document.getElementById('bgVideoPreview'); if (prev) { prev.src = url; prev.style.display = 'block'; prev.play().catch(function() {}); } toast('Video background aktif'); e.target.value = ''; }
+function setBgBright(v) { document.documentElement.style.setProperty('--bg-bright', v); document.getElementById('brightVal').textContent = Math.round(v * 100) + '%'; localStorage.setItem('kaze-bg-bright', v); }
+function resetBackground() { document.documentElement.removeAttribute('data-custom'); document.documentElement.removeAttribute('data-video'); document.documentElement.style.removeProperty('--custom-bg'); let v = document.getElementById('bgVideo'); v.pause(); v.removeAttribute('src'); v.load(); hapusFotoDB('kaze-bg-foto'); try { localStorage.removeItem('kaze-custom-bg'); } catch(err) {} setBgZoom(1); setBgBlur(0); applyBgPos(50, 50, true); toast('Balik ke grid - Zoom + Burem di-reset'); }
+let savedBright = localStorage.getItem('kaze-bg-bright'); if (savedBright) document.documentElement.style.setProperty('--bg-bright', savedBright);
+applyBgPos(bgX, bgY, false); document.documentElement.style.setProperty('--bg-zoom', bgZoom); document.documentElement.style.setProperty('--hero-zoom', heroZoom); document.documentElement.style.setProperty('--bg-blur', bgBlur + 'px');
+function toggleHideHeroText() { let on = document.documentElement.getAttribute('data-hide-hero-text') === 'on'; if (on) { document.documentElement.removeAttribute('data-hide-hero-text'); localStorage.removeItem('kaze-hide-hero'); document.getElementById('hideHeroToggle').classList.remove('on'); toast('Teks KAZE dimunculkan lagi'); } else { document.documentElement.setAttribute('data-hide-hero-text', 'on'); localStorage.setItem('kaze-hide-hero', '1'); document.getElementById('hideHeroToggle').classList.add('on'); toast('Teks KAZE disembunyikan - foto hero keliatan full'); } }
+if (localStorage.getItem('kaze-hide-hero') === '1') { document.documentElement.setAttribute('data-hide-hero-text', 'on'); document.getElementById('hideHeroToggle').classList.add('on'); }
+function applyHeroPos(x, y) { heroX = Math.max(0, Math.min(100, x)); heroY = Math.max(0, Math.min(100, y)); document.documentElement.style.setProperty('--hero-x', heroX + '%'); document.documentElement.style.setProperty('--hero-y', heroY + '%'); document.getElementById('heroPosLabel').textContent = 'Posisi Hero: ' + Math.round(heroX) + '% - ' + Math.round(heroY) + '%'; localStorage.setItem('kaze-hero-x', heroX); localStorage.setItem('kaze-hero-y', heroY); }
+(function initHeroDrag() {
+let box = document.getElementById('heroDragBox'); let pointers = new Map(); let startDist = 0; let startZoom = 1; let startX = 50; let startY = 50; let lastX = 0; let lastY = 0; let locked = false;
+function getDist() { let pts = Array.from(pointers.values()); if (pts.length < 2) return 0; let dx = pts[0].x - pts[1].x; let dy = pts[0].y - pts[1].y; return Math.sqrt(dx*dx + dy*dy); }
+box.addEventListener('pointerdown', function(e) { if (!isPro()) { toast('Unlock PRO dulu'); return; } pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!locked) { lockScrollTerbatas(); locked = true; } if (pointers.size === 1) { lastX = e.clientX; lastY = e.clientY; startX = heroX; startY = heroY; } if (pointers.size === 2) { startDist = getDist(); startZoom = heroZoom; } try { box.setPointerCapture(e.pointerId); } catch(err) {} document.getElementById('heroDragHint').style.display = 'none'; });
+box.addEventListener('pointermove', function(e) { if (!pointers.has(e.pointerId)) return; e.preventDefault(); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pointers.size === 1) { applyHeroPos(startX + (e.clientX - lastX) / box.offsetWidth * 100, startY + (e.clientY - lastY) / box.offsetHeight * 100); } if (pointers.size === 2) { let d = getDist(); if (startDist > 0) { setHeroZoom(Math.max(0.6, Math.min(2.5, startZoom * (d / startDist)))); } } });
+function endDrag(e) { pointers.delete(e.pointerId); if (pointers.size === 0 && locked) { unlockScrollTerbatas(); locked = false; } }
+box.addEventListener('pointerup', endDrag); box.addEventListener('pointercancel', endDrag);
+})();
+function uploadHeroFoto(e) {
+if (!isPro()) { toast('Unlock PRO dulu'); return; }
+let file = e.target.files[0]; if (!file) return;
+let status = document.getElementById('heroUploadStatus');
+if (status) status.textContent = 'Upload Hero: ' + (file.size / 1024 / 1024).toFixed(2) + ' MB - Sedang simpan...';
+simpanFotoDB('kaze-hero-foto', file).then(function() {
+let url = URL.createObjectURL(file);
+let hi = document.getElementById('heroImg'); hi.src = url; hi.classList.add('show');
+let hv = document.getElementById('heroVideo'); hv.pause(); hv.classList.remove('show');
+document.getElementById('heroMediaOverlay').classList.add('show');
+let di = document.getElementById('heroDragImg'); di.src = url; di.style.display = 'block';
+document.getElementById('heroDragHint').style.display = 'none';
+if (status) status.textContent = 'Hero berhasil - ' + (file.size / 1024 / 1024).toFixed(2) + ' MB - Tanpa Burem';
+toast('Foto Hero aktif - Tetap tajam');
+}).catch(function() { toast('Gagal simpan Hero'); });
+e.target.value = '';
+}
+function uploadHeroVideo(e) { if (!isPro()) { toast('Unlock PRO dulu'); return; } let file = e.target.files[0]; if (!file) return; let cek = cekVideoBisa(file); let errEl = document.getElementById('heroVideoError'); if (!cek.ok) { if (errEl) { errEl.style.display = 'block'; errEl.textContent = cek.msg; } toast('Video MOV tidak bisa, harus MP4'); e.target.value = ''; return; } if (errEl) errEl.style.display = 'none'; let url = URL.createObjectURL(file); let hv = document.getElementById('heroVideo'); hv.src = url; hv.muted = true; hv.loop = true; hv.autoplay = true; hv.classList.add('show'); hv.play().catch(function() {}); document.getElementById('heroImg').classList.remove('show'); document.getElementById('heroMediaOverlay').classList.add('show'); let prev = document.getElementById('heroVideoPreview'); if (prev) { prev.src = url; prev.style.display = 'block'; prev.play().catch(function() {}); } let dv = document.getElementById('heroDragVideo'); dv.src = url; dv.style.display = 'block'; dv.play().catch(function() {}); document.getElementById('heroDragHint').style.display = 'none'; toast('Video Hero aktif'); e.target.value = ''; }
+function hapusHeroMedia() { let hv = document.getElementById('heroVideo'); hv.pause(); hv.removeAttribute('src'); hv.load(); hv.classList.remove('show'); let hi = document.getElementById('heroImg'); hi.removeAttribute('src'); hi.classList.remove('show'); document.getElementById('heroMediaOverlay').classList.remove('show'); let di = document.getElementById('heroDragImg'); di.style.display = 'none'; let dv = document.getElementById('heroDragVideo'); dv.style.display = 'none'; hapusFotoDB('kaze-hero-foto'); toast('Hero dihapus, balik ke warna.'); }
+function simpanEditHome() { if (!isPro()) { toast('Unlock PRO dulu'); return; } let w = document.getElementById('editWelcome').value.trim(); let d = document.getElementById('editDesc').value.trim(); if (w) { document.getElementById('welcomeText').textContent = w; localStorage.setItem('kaze-welcome', w); } if (d) { document.getElementById('descText').textContent = d; localStorage.setItem('kaze-desc', d); } toast('Beranda berhasil diubah'); }
+function keluarDariHero() { sembunyikanSemuaBar(); goTo('home'); toast('Keluar dari edit Hero, balik ke Beranda'); }
+function simpanFotoHero() { sembunyikanSemuaBar(); localStorage.setItem('kaze-hero-x', heroX); localStorage.setItem('kaze-hero-y', heroY); localStorage.setItem('kaze-hero-zoom', heroZoom); toast('Foto Hero tersimpan: ' + Math.round(heroX) + '% - ' + Math.round(heroY) + '% - Zoom ' + Math.round(heroZoom * 100) + '% - Tanpa Burem'); goTo('home'); }
+function simpanFotoBackground() { sembunyikanSemuaBar(); localStorage.setItem('kaze-bg-x', bgX); localStorage.setItem('kaze-bg-y', bgY); localStorage.setItem('kaze-bg-zoom', bgZoom); localStorage.setItem('kaze-bg-blur', bgBlur); toast('Background tersimpan: ' + Math.round(bgX) + '% - ' + Math.round(bgY) + '% - Zoom ' + Math.round(bgZoom * 100) + '% - Burem ' + bgBlur + 'px'); goTo('home'); }
+let savedWelcome = localStorage.getItem('kaze-welcome'); if (savedWelcome) document.getElementById('welcomeText').textContent = savedWelcome;
+let savedDesc = localStorage.getItem('kaze-desc'); if (savedDesc) document.getElementById('descText').textContent = savedDesc;
+updateProUI();
+lockScrollTerbatas();
+function tutupWelcome() { let w = document.getElementById('welcome'); if (!w || w.classList.contains('hide')) return; w.classList.add('hide'); w.style.pointerEvents = 'none'; unlockScrollTerbatas(); }
+document.getElementById('welcome').addEventListener('click', tutupWelcome);
+setTimeout(tutupWelcome, 3000);
+setTimeout(function() { tutupWelcome(); paksaBukaSemuaLock(); }, 4000);
+setInterval(function() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('id-ID'); }, 1000);
+let sedangPindah = false;
+function goTo(p) {
+if (sedangPindah) return;
+document.querySelectorAll('.fm, .fm-pop, .fm-left, .fm-right').forEach(function(el) { el.classList.remove('show'); });
+if (p !== 'pro') { sembunyikanSemuaBar(); }
+sedangPindah = true;
+lockScrollTerbatas();
+let loader = document.getElementById('pageLoader'); let bar = document.getElementById('loaderBar'); let pct = document.getElementById('loaderPercent');
+loader.classList.add('show'); bar.style.width = '0%'; pct.textContent = '0%';
+let start = Date.now(); let timer = setInterval(function() { let prog = Math.min(100, Math.floor((Date.now() - start) / 1200 * 100)); pct.textContent = prog + '%'; if (prog >= 100) clearInterval(timer); }, 60);
+requestAnimationFrame(function() { bar.style.width = '100%'; });
+setTimeout(function() { document.querySelectorAll('.page').forEach(function(e) { e.classList.remove('active'); }); document.getElementById('page-' + p).classList.add('active'); window.scrollTo({ top: 0 }); loader.classList.remove('show'); sedangPindah = false; unlockScrollTerbatas(); setTimeout(jalankanFramerMotion, 50); }, 1200);
+}
+function jalankanFramerMotion() { document.querySelectorAll('.page.active .fm, .page.active .fm-pop, .page.active .fm-left, .page.active .fm-right').forEach(function(el) { requestAnimationFrame(function() { el.classList.add('show'); }); }); }
+var revealObserver = new IntersectionObserver(function(entries) { entries.forEach(function(entry) { if (entry.isIntersecting) { entry.target.classList.add('show'); } }); }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('show'); lockScrollTerbatas(); }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); unlockScrollTerbatas(); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; setTimeout(function() { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 2200); }
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('kaze-theme-new', t); ['btnLight','btnLight2'].forEach(function(id) { document.getElementById(id).classList.toggle('active', t === 'light'); }); ['btnDark','btnDark2'].forEach(function(id) { document.getElementById(id).classList.toggle('active', t === 'dark'); }); }
+const savedTheme = localStorage.getItem('kaze-theme-new'); if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); }
+const audio = document.getElementById('audioPlayer');
+let daftarLaguAwal = [
+{ judul: 'Piano Moment', artis: 'KAZE Piano', file: 'https://www.bensound.com/bensound-music/bensound-pianomoment.mp3', cadangan: 'https://cdn.pixabay.com/audio/2023/09/22/audio_5c2e1e5a6b.mp3', pribadi: false },
+{ judul: 'Tenderness - Piano Lembut', artis: 'KAZE Piano', file: 'https://www.bensound.com/bensound-music/bensound-tenderness.mp3', cadangan: 'https://www.bensound.com/bensound-music/bensound-pianomoment.mp3', pribadi: false },
+{ judul: 'Piano Chill - Pagi Tenang', artis: 'KAZE Piano', file: 'https://cdn.pixabay.com/audio/2023/09/22/audio_5c2e1e5a6b.mp3', cadangan: 'https://www.bensound.com/bensound-music/bensound-pianomoment.mp3', pribadi: false },
+{ judul: 'Soft Piano - Malam Sunyi', artis: 'KAZE Piano', file: 'https://www.bensound.com/bensound-music/bensound-tenderness.mp3', cadangan: 'https://cdn.pixabay.com/audio/2023/09/22/audio_5c2e1e5a6b.mp3', pribadi: false }
+];
+let semuaLagu = [...daftarLaguAwal]; let uploadLaguList = []; let historyList = JSON.parse(localStorage.getItem('kaze-history') || '[]'); let tabAktif = 'semua'; let loopAktif = true; let indexLagu = 0; let sedangMain = false; let sudahCobaCadangan = false;
+function simpanHistory(l) { let item = { judul: l.judul, artis: l.artis, waktu: new Date().toLocaleString('id-ID') }; historyList = [item, ...historyList.filter(function(h) { return h.judul !== l.judul; })].slice(0, 30); localStorage.setItem('kaze-history', JSON.stringify(historyList)); renderHistory(); }
+function renderHistory() { let box = document.getElementById('historyBox'); if (historyList.length === 0) { box.innerHTML = '<p style="color:var(--muted);text-align:center;padding:16px">Belum ada history.</p>'; return; } box.innerHTML = historyList.map(function(h) { return '<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span class="song-thumb">LAGU</span><div style="flex:1;min-width:0"><b style="color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">' + h.judul + '</b><br><span style="font-size:12px;color:var(--muted)">' + h.artis + ' - ' + h.waktu + '</span></div></div>'; }).join(''); }
+function renderUpload() { let box = document.getElementById('uploadBox'); if (uploadLaguList.length === 0) { box.innerHTML = '<p style="color:var(--muted);text-align:center;padding:16px">Belum ada lagu pribadi.</p>'; return; } box.innerHTML = uploadLaguList.map(function(l, i) { return '<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span class="song-thumb">LAGU</span><div style="flex:1;min-width:0"><b style="color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">' + l.judul + '</b><br><span style="font-size:12px;color:var(--muted)">Pribadi - Loop</span></div><button class="btn btn-black" style="flex:none;padding:8px 14px;font-size:12px" onclick="putarUpload(' + i + ')">Putar</button></div>'; }).join(''); }
+function putarUpload(i) { let lagu = uploadLaguList[i]; let idx = semuaLagu.indexOf(lagu); if (idx < 0) { semuaLagu.push(lagu); idx = semuaLagu.length - 1; } mainkanLagu(idx, true); }
+function gantiTab(t) { tabAktif = t; ['tabSemua','tabHistory','tabUpload'].forEach(function(id) { document.getElementById(id).classList.remove('active'); }); if (t === 'semua') document.getElementById('tabSemua').classList.add('active'); if (t === 'history') document.getElementById('tabHistory').classList.add('active'); if (t === 'upload') document.getElementById('tabUpload').classList.add('active'); document.getElementById('daftarLagu').style.display = t === 'semua' ? 'block' : 'none'; document.getElementById('historyBox').style.display = t === 'history' ? 'block' : 'none'; document.getElementById('uploadBox').style.display = t === 'upload' ? 'block' : 'none'; if (t === 'history') renderHistory(); if (t === 'upload') renderUpload(); if (t === 'semua') renderDaftar(document.getElementById('cariInput').value); }
+function toggleLoop() { loopAktif = !loopAktif; audio.loop = loopAktif; document.getElementById('loopToggle').classList.toggle('on', loopAktif); toast(loopAktif ? 'Loop HIDUP' : 'Loop MATI'); }
+function formatWaktu(d) { if (!d || isNaN(d)) return '0:00'; let m = Math.floor(d / 60); let s = Math.floor(d % 60); return m + ':' + (s < 10 ? '0' + s : s); }
+function renderDaftar(filter) { let box = document.getElementById('daftarLagu'); let list = semuaLagu; if (filter) { let f = filter.toLowerCase(); list = semuaLagu.filter(function(l) { return (l.judul + ' ' + l.artis).toLowerCase().includes(f); }); } box.innerHTML = ''; list.forEach(function(lagu) { let idx = semuaLagu.indexOf(lagu); let b = document.createElement('button'); b.className = 'song-row' + (idx === indexLagu ? ' active' : ''); b.innerHTML = '<span class="song-thumb">LAGU</span><div style="flex:1;min-width:0"><span class="song-judul">' + lagu.judul + '</span><span class="song-artis">' + lagu.artis + '</span></div><span style="color:var(--muted);font-size:12px;flex-shrink:0">' + (idx === indexLagu && sedangMain ? 'Main' : 'Play') + '</span>'; b.onclick = function() { mainkanLagu(idx, true); }; box.appendChild(b); }); }
+function updateTampilanLagu() { let lagu = semuaLagu[indexLagu]; if (!lagu) return; document.getElementById('playerTitle').textContent = lagu.judul; document.getElementById('playerArtist').textContent = lagu.artis; document.getElementById('playerCover').textContent = 'LAGU'; document.getElementById('miniTitle').textContent = lagu.judul; document.getElementById('miniCover').textContent = 'LAGU'; document.getElementById('playerStatus').textContent = sedangMain ? 'SEDANG DIPUTAR' : 'DIJEDA'; if (tabAktif === 'semua') renderDaftar(document.getElementById('cariInput').value); }
+function mainkanLagu(idx, autoPlay) { indexLagu = idx; sudahCobaCadangan = false; let lagu = semuaLagu[idx]; audio.src = lagu.file; audio.volume = 0.85; audio.loop = loopAktif; simpanHistory(lagu); if (autoPlay) { audio.play().then(function() { sedangMain = true; updateTombol(); }).catch(function() { toast('Tekan Play untuk mulai'); }); } else { sedangMain = false; updateTombol(); } updateTampilanLagu(); }
+function updateTombol() { document.getElementById('playBtnBig').textContent = sedangMain ? 'Jeda' : 'Play'; document.getElementById('miniPlayBtn').textContent = sedangMain ? 'Jeda' : 'Play'; }
+function togglePlay() { if (!audio.src) mainkanLagu(0, true); else if (audio.paused) { audio.play(); sedangMain = true; } else { audio.pause(); sedangMain = false; } updateTombol(); updateTampilanLagu(); }
+function stopMusik() { audio.pause(); audio.currentTime = 0; sedangMain = false; updateTombol(); updateTampilanLagu(); toast('Lagu dihentikan.'); }
+function nextLagu() { indexLagu = (indexLagu + 1) % semuaLagu.length; mainkanLagu(indexLagu, true); }
+function prevLagu() { indexLagu = (indexLagu - 1 + semuaLagu.length) % semuaLagu.length; mainkanLagu(indexLagu, true); }
+function seekMusik(v) { if (audio.duration) audio.currentTime = (v / 100) * audio.duration; }
+function cariMusik(q) { if (tabAktif !== 'semua') gantiTab('semua'); renderDaftar(q); }
+function bukaPlayer() { goTo('musik'); }
+audio.addEventListener('timeupdate', function() { if (audio.duration) document.getElementById('seekBar').value = (audio.currentTime / audio.duration) * 100; document.getElementById('timeNow').textContent = formatWaktu(audio.currentTime); document.getElementById('timeTotal').textContent = formatWaktu(audio.duration); document.getElementById('miniTime').textContent = formatWaktu(audio.currentTime) + ' / ' + formatWaktu(audio.duration) + ' - Loop'; });
+audio.addEventListener('ended', function() { if (loopAktif) { audio.currentTime = 0; audio.play(); } else { sedangMain = false; updateTombol(); } });
+audio.addEventListener('error', function() { let lagu = semuaLagu[indexLagu]; if (lagu && lagu.cadangan && !sudahCobaCadangan) { sudahCobaCadangan = true; toast('Coba lagu cadangan'); audio.src = lagu.cadangan; audio.play().catch(function() {}); return; } toast('Lagu ini gagal, pindah ke lagu berikutnya'); setTimeout(nextLagu, 800); });
+function uploadLagu(e) { let files = Array.from(e.target.files || []); if (!files.length) return; files.forEach(function(file) { let url = URL.createObjectURL(file); let judul = file.name.replace('.mp3','').replace('.mp4','').replace('.m4a','').replace('.wav',''); let laguBaru = { judul: judul.substring(0, 28), artis: 'Lagu Pribadi Kamu', file: url, pribadi: true }; semuaLagu.push(laguBaru); uploadLaguList.push(laguBaru); }); toast(files.length + ' lagu pribadi di-upload - loop selamanya'); renderUpload(); renderDaftar(''); if (files.length === 1) { indexLagu = semuaLagu.length - 1; mainkanLagu(indexLagu, true); } e.target.value = ''; }
+function loadFotoDariDB() {
+ambilFotoDB('kaze-bg-foto').then(function(blob) { if (!blob) return; let url = URL.createObjectURL(blob); document.documentElement.style.setProperty('--custom-bg', "url('" + url + "')"); document.documentElement.setAttribute('data-custom', 'on'); });
+ambilFotoDB('kaze-hero-foto').then(function(blob) { if (!blob) return; let url = URL.createObjectURL(blob); let hi = document.getElementById('heroImg'); hi.src = url; hi.classList.add('show'); document.getElementById('heroMediaOverlay').classList.add('show'); let di = document.getElementById('heroDragImg'); di.src = url; di.style.display = 'block'; });
+}
+loadFotoDariDB();
+setBgBlur(bgBlur);
+audio.loop = true; renderDaftar(''); renderHistory(); renderUpload(); mainkanLagu(0, false); syncZoomLabels(); jalankanFramerMotion();
+</script>
+</body>
+</html>
